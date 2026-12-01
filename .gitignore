@@ -1,16 +1,43 @@
-# Compiled class file
-*.class
+# =====================================================================
+# Last Plate – .gitignore
+# =====================================================================
 
-# Log file
+# ── Build output ──────────────────────────────────────────────────────
+target/
+dist/
+build/
+
+# ── Frontend dependencies ─────────────────────────────────────────────
+node_modules/
+
+# ── IDE files ─────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+
+# ── Environment / secrets ─────────────────────────────────────────────
+# application-local.yml contains local credentials and must never be committed.
+# Use application-local.example.yml as the committed template.
+backend/src/main/resources/application-local.yml
+.env
+.env.local
+.env.production
+*.pem
+*.p12
+
+# ── OS artefacts ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Log files ─────────────────────────────────────────────────────────
 *.log
 
-# BlueJ files
-*.ctxt
+# ── Test and coverage reports ─────────────────────────────────────────
+surefire-reports/
+coverage/
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# ── Java compiled classes and archives ────────────────────────────────
+*.class
 *.jar
 *.war
 *.nar
@@ -19,6 +46,13 @@
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# ── JVM crash logs ────────────────────────────────────────────────────
 hs_err_pid*
 replay_pid*
+
+# ── BlueJ / J2ME ──────────────────────────────────────────────────────
+*.ctxt
+.mtj.tmp/
+
+# Local database backups
+*.backup

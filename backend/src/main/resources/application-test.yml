@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lastplate_test}
+    username: ${DB_USERNAME:lastplate_user}
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: false
+  flyway:
+    clean-disabled: false
+  # Disable JWT auto-configuration for tests.
+  # Tests that need security use @WithMockUser or provide mock JWT tokens.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+cors:
+  allowed-origins: http://localhost:5173
+
+# Tests never call AWS.
+geocoding:
+  provider: disabled
+
+logging:
+  level:
+    za.co.y2ih.lastplate: INFO
+    org.flywaydb: INFO

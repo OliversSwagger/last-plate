@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>za.co.y2ih</groupId>
+    <artifactId>last-plate</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+    <name>Last Plate</name>
+    <description>Food rescue platform connecting surplus food to community feeding organisations</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!--
+            Flyway version override required:
+            Spring Boot 4.2.0 bundles Flyway ~11.x, which does not support PostgresSQL 18.
+            The official Flyway documentation lists PostgresSQL 18 as verified in Flyway 13+.
+            This override ensures compatibility with the installed PostgresSQL 18 instance.
+            See: https://github.com/spring-projects/spring-boot/issues/49012
+        -->
+        <flyway.version>13.10.0</flyway.version>
+
+        <!--
+            AWS SDK for Java v2 BOM, approved by the Product Owner (Spec 04, task T-01).
+            Verified on Maven Central that this exact version manages software.amazon.awssdk:geoplaces
+            and software.amazon.awssdk:sesv2. Do not change the version without Product Owner approval.
+            SDK modules below are declared without a version; the BOM supplies it.
+        -->
+        <awssdk.version>2.59.15</awssdk.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${awssdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+
+        <!-- ==================== Spring Boot Core ==================== -->
+
+        <!-- REST API with embedded Tomcat -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- JPA / Hibernate persistence -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Bean Validation (JSR-380) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ==================== Database ==================== -->
+
+        <!-- PostgresSQL JDBC driver -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Hibernate Spatial – PostGIS geographical type support -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-spatial</artifactId>
+        </dependency>
+
+        <!-- ==================== Database Migrations ==================== -->
+
+        <!--
+            Flyway Spring Boot starter.
+            In Spring Boot 4.x, flyway-core alone does not trigger autoconfiguration.
+            The starter is required to enable automatic migration on startup.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+
+        <!--
+            Flyway PostgresSQL dialect module.
+            Required in Flyway 10+ for PostgresSQL-specific SQL support.
+            Version is controlled by the flyway.version property override above.
+        -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <!-- ==================== Security ==================== -->
+
+        <!--
+            Spring Security with OAuth2 Resource Server.
+            Provides JWT validation against Cognito JWKS endpoint.
+            Part of the Spring Security 7 / Spring Boot 4.2.0 approved stack.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
+        <!-- ==================== AWS ==================== -->
+
+        <!--
+            Amazon Location Service Places client (GeoPlacesClient), used only by
+            infrastructure.geocoding.AmazonLocationGeocodingProvider to geocode listing addresses
+            (Spec 04). Version managed by the AWS SDK BOM above. Approved by the Product Owner.
+        -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>geoplaces</artifactId>
+        </dependency>
+
+        <!-- ==================== Testing ==================== -->
+
+        <!--
+            Spring Boot test starter.
+            Includes: JUnit 5, Mockito, Spring Boot Test, MockMvc, AssertJ.
+            Note: Use @MockitoBean – @MockBean was removed in Spring Boot 4.0.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            Spring Security test support.
+            Provides @WithMockUser and MockMvc security helpers.
+        -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
