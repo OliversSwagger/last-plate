@@ -1,7 +1,7 @@
 # Specification 04 – Food Discovery
 ## requirements.md
 
-**Status:** APPROVED by the Product Owner with the decisions recorded in §6 (design approved). Implementation has NOT started and is blocked until the task list (`tasks.md`) is approved.
+**Status:** APPROVED by the Product Owner with the decisions recorded in §6. Implemented in Phases A to D; Phase E documentation done. Not release-ready: see §7 and `release-status.md`.
 **Priority:** P0 (required before release)
 **Depends on:** Spec 03 (Food Listing Management), Spec 02 (Organisation approval)
 **Sources:** PRD_LastPlate.md, SAD_LastPlate.md §6.4, TIP_LastPlate.md (geographical storage, nearby search, distance filtering), Kiro-Specification_LastPlate.md (Specification 04 scope)
@@ -166,25 +166,34 @@ Out of scope (not approved, not built):
 
 ## 7. Acceptance Criteria
 
-- [ ] Migration `V008` applies cleanly to `lastplate_test`, `lastplate_dev` and a copy of production-shaped data. Existing listings keep `NULL` coordinates.
-- [ ] A provider can geocode an address, pick a candidate and save a listing with confirmed coordinates.
-- [ ] Saving a listing never calls the geocoder.
-- [ ] Changing the exact address without new coordinates clears the stored coordinates.
-- [ ] A listing without coordinates cannot be published.
-- [ ] A consumer search with an origin returns only listings inside the radius, nearest first.
-- [ ] Listings with `NULL` coordinates never appear in a distance search.
-- [ ] Expired, withdrawn, draft and fully reserved listings never appear.
-- [ ] Category, delivery and deadline filters work alone and together with distance.
-- [ ] Results and listing detail contain no exact address and no coordinates; distance is rounded to whole kilometres.
-- [ ] Providers and unapproved or suspended organisations cannot use discovery (403).
-- [ ] `GET /api/v1/food-listings` (general browse) no longer exists; detail, `/my`, create, update, publish and withdraw still work.
-- [ ] Geocode requests are limited per user, and a provider outage returns 503 without breaking listing save.
-- [ ] The distance query uses the GiST index.
-- [ ] Logs contain no addresses or coordinates.
-- [ ] The AWS Location data-attribution notice with its link is shown in the address form and search-origin picker, and is in the README and user-facing help text.
-- [ ] No dependency is added without the approvals in §5. The BOM version pinned in `pom.xml` is the one the Product Owner approved.
-- [ ] The Stored-pricing cost item is resolved or explicitly accepted by the Product Owner before production use.
-- [ ] Manual smoke test against real Amazon Location in `eu-west-1` is completed and confirmed by the Product Owner.
+Status of each criterion, updated in Phase E (task T-52) using only evidence reported by the Product Owner. The criteria themselves are unchanged.
+
+Legend:
+- **[x] Verified** – covered by automated tests that the Product Owner reports as passing (backend suite: 189 tests, 0 failures, 0 errors, 0 skipped; frontend: 59 tests passing and `npm run build` succeeding, as reported before the Phase E footer and its test were added).
+- **[~] Partly verified** – automated evidence exists for part of the criterion; the rest is open (named in the note).
+- **[ ] Not verified** – open, or no evidence yet.
+
+I have not seen the individual test outputs; "verified" rests on the Product Owner's reported suite results and on which tests exist for the criterion. Manual items are marked only after the Product Owner confirms them.
+
+- [~] Migration `V008` applies cleanly to `lastplate_test`, `lastplate_dev` and a copy of production-shaped data. Existing listings keep `NULL` coordinates. — *Verified on `lastplate_test` (tests M-01 to M-04). Not confirmed on `lastplate_dev`; not tried on production-shaped data.*
+- [~] A provider can geocode an address, pick a candidate and save a listing with confirmed coordinates. — *Verified with a stubbed provider (F-01, G-01, G-20 to G-25, frontend U-01). Not verified against real Amazon Location (smoke tests S-01, S-02).*
+- [x] Saving a listing never calls the geocoder. — *`FoodListingNeverGeocodesTest` (G-08) and the frontend form test.*
+- [x] Changing the exact address without new coordinates clears the stored coordinates. — *F-04, F-05.*
+- [x] A listing without coordinates cannot be published. — *F-06, F-07; frontend U-04.*
+- [x] A consumer search with an origin returns only listings inside the radius, nearest first. — *D-01 to D-03, D-05, D-14.*
+- [x] Listings with `NULL` coordinates never appear in a distance search. — *D-04; also at endpoint level.*
+- [x] Expired, withdrawn, draft and fully reserved listings never appear. — *D-06, D-07.*
+- [x] Category, delivery and deadline filters work alone and together with distance. — *D-08 to D-11.*
+- [~] Results and listing detail contain no exact address and no coordinates; distance is rounded to whole kilometres. — *Verified for discovery results (P-01 on the serialized response, A-08 rounding). The listing detail response has no address or coordinate fields, but no test checks it, and requirement FR-04-07 (`distanceKm` on the detail response) is NOT implemented. See `release-status.md` (open items 1 and 2).*
+- [x] Providers and unapproved or suspended organisations cannot use discovery (403). — *A-02, A-03 and the endpoint test.*
+- [x] `GET /api/v1/food-listings` (general browse) no longer exists; detail, `/my`, create, update, publish and withdraw still work. — *A-09 (route mapping and 405).*
+- [~] Geocode requests are limited per user, and a provider outage returns 503 without breaking listing save. — *The limiter (G-07), the outage handling (G-06, G-24) and saving without the geocoder are verified. No endpoint-level test checks the HTTP 429 and 503 responses.*
+- [~] The distance query uses the GiST index. — *Local verification: `DiscoveryQueryPlanTest` passed (`FINDINGS: none`). On local PostgreSQL with about 10,000 fixture listings, the GiST index is valid and ready and the planner chose it naturally, under normal planner settings, for the 5 km, 25 km, 100 km and 5 km plus category searches (0.419, 8.576, 19.219 and 0.525 ms). Evidence is recorded in `performance-evidence.md`. Production verification: NOT done. Planner choices depend on data size, so the same check must be repeated on production-sized data on Amazon RDS (release item R-10, open). Partly verified until R-10 is closed.*
+- [ ] Logs contain no addresses or coordinates. — *Written to avoid it, but no log-capture test exists (P-03 not written). Not verified.*
+- [~] The AWS Location data-attribution notice with its link is shown in the address form and search-origin picker, and is in the README and user-facing help text. — *UI verified by tests (U-10). The README, `docs/DISCOVERY_AND_GEOCODING_SETUP.md` and a footer on every page were added in Phase E; they are written but not yet confirmed by the Product Owner (release items R-1, R-2). The project has no separate help or terms page.*
+- [~] No dependency is added without the approvals in §5. The BOM version pinned in `pom.xml` is the one the Product Owner approved. — *`pom.xml` pins BOM 2.59.15 and adds only `geoplaces`, as approved. The Product Owner has not yet confirmed a review of the `pom.xml` change.*
+- [ ] The Stored-pricing cost item is resolved or explicitly accepted by the Product Owner before production use. — *Open (R-3). The exact Stored rate has not been verified.*
+- [ ] Manual smoke test against real Amazon Location in `eu-west-1` is completed and confirmed by the Product Owner. — *Not done (S-01 to S-09, R-8).*
 
 ---
 
@@ -202,4 +211,4 @@ Coordinates describe the exact collection point. They are never returned by any 
 
 ---
 
-*Status: APPROVED with decisions D1–D13. Implementation has not started.*
+*Status: APPROVED with decisions D1–D13. Implemented in Phases A to D and documented in Phase E. NOT release-ready: see the open items in `release-status.md` and the unticked or partly ticked criteria in section 7.*

@@ -2,8 +2,10 @@ spring:
   application:
     name: last-plate
   datasource:
-    # Same variable names as application-local.yml. The password deliberately has no default:
-    # supply DB_PASSWORD from the environment (a secrets service in production).
+    # DB_PASSWORD has no default on purpose: the application will not start without it.
+    # Supply it from the environment (a secrets service in production). URL and username default
+    # to the local development database and user; override with DB_URL and DB_USERNAME if needed.
+    # The database must have the PostGIS extension installed (migration V008 adds a geography column).
     url: ${DB_URL:jdbc:postgresql://localhost:5432/lastplate_dev}
     username: ${DB_USERNAME:lastplate_user}
     password: ${DB_PASSWORD}
@@ -60,3 +62,14 @@ geocoding:
   low-confidence-threshold: 0.80
   rate-limit:
     requests-per-minute: 20
+
+---
+# Applies ONLY under the 'local' profile (local development, no Cognito).
+# That profile lets a request choose which user it is (LocalDevUserFilter), so the server must
+# listen on the loopback address only. LocalSecurityConfiguration refuses to start otherwise.
+spring:
+  config:
+    activate:
+      on-profile: local
+server:
+  address: 127.0.0.1

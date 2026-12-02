@@ -1,14 +1,17 @@
 # application-local.example.yml
 #
-# Copy this file to application-local.yml and supply your local values.
+# Copy this file to application-local.yml if you want local overrides.
 # application-local.yml is gitignored – never commit credentials.
 #
 # Set SPRING_PROFILES_ACTIVE=local when running the backend locally.
+# The database password is never written in a file: set DB_PASSWORD in your environment.
+# (The same applies to automated tests, which use TEST_DB_PASSWORD. See README.md.)
 
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/lastplate_dev}
     username: ${DB_USERNAME:lastplate_user}
+    # No default: set DB_PASSWORD in your environment.
     password: ${DB_PASSWORD}
   jpa:
     show-sql: true
@@ -17,6 +20,11 @@ spring:
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+# Local development only. Required for the 'local' profile (also set in application.yml):
+# the profile lets requests choose their user, so the server may listen on loopback only.
+server:
+  address: 127.0.0.1
 
 # Cognito configuration
 # COGNITO_ISSUER_URI format: https://cognito-idp.{region}.amazonaws.com/{userPoolId}

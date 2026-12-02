@@ -47,10 +47,14 @@ See `.kiro/steering/security.md` for security requirements and the pre-commit ch
 
 ## Running Tests
 
+Development and tests use different databases and different variables. Run the backend tests in a **separate terminal** from the development server, with no development variables set (see `README.md` for the full explanation).
+
 ```powershell
-# Backend (set JAVA_HOME first)
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+# Backend (lastplate_test). TEST_DB_PASSWORD is required and has no default.
 cd backend
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+Remove-Item Env:DB_URL, Env:DB_USERNAME, Env:DB_PASSWORD, Env:SPRING_PROFILES_ACTIVE -ErrorAction SilentlyContinue
+$env:TEST_DB_PASSWORD = "<password of lastplate_user on lastplate_test>"
 mvn test
 
 # Frontend

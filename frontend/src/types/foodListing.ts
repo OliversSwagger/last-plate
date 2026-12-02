@@ -43,6 +43,11 @@ export interface FoodListing {
   requestable: boolean;
   createdAt: string;
   updatedAt: string;
+  /**
+   * Whether a collection location has been confirmed. Present only on the owning provider's
+   * responses (null on public views). The backend never returns the coordinates themselves.
+   */
+  locationConfirmed?: boolean | null;
 }
 
 export interface CreateFoodListingRequest {
@@ -61,6 +66,9 @@ export interface CreateFoodListingRequest {
   exactAddress?: string;
   deliveryArrangement?: DeliveryArrangement;
   deliveryFeeRands?: number;
+  /** Confirmed collection position. Sent together, and only after the provider picked a geocoded candidate. */
+  latitude?: number;
+  longitude?: number;
 }
 
 export const CATEGORY_LABELS: Record<FoodCategory, string> = {

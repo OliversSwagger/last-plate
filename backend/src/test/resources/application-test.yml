@@ -1,0 +1,31 @@
+# Test profile. This file lives in src/test/resources, so it is never packaged in the production JAR.
+spring:
+  datasource:
+    # Hard-wired on purpose: DB_URL and DB_USERNAME are NOT read here, so a development shell can
+    # never redirect the tests to the development database. The password has no default; set
+    # TEST_DB_PASSWORD (tests only) in the environment of the shell that runs `mvn test`.
+    url: jdbc:postgresql://localhost:5432/lastplate_test
+    username: lastplate_user
+    password: ${TEST_DB_PASSWORD}
+  jpa:
+    show-sql: false
+  flyway:
+    # Test database only. Must never be enabled in production configuration.
+    clean-disabled: false
+  # Disable JWT auto-configuration for tests.
+  # Tests that need security use @WithMockUser or provide mock JWT tokens.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+cors:
+  allowed-origins: http://localhost:5173
+
+# Tests never call AWS.
+geocoding:
+  provider: disabled
+
+logging:
+  level:
+    za.co.y2ih.lastplate: INFO
+    org.flywaydb: INFO

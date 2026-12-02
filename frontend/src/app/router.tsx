@@ -10,6 +10,7 @@ import { SubmitVerificationPage } from "@/features/organisations/SubmitVerificat
 import { AdminOrganisationListPage } from "@/features/organisations/admin/AdminOrganisationListPage";
 import { AdminOrganisationDetailPage } from "@/features/organisations/admin/AdminOrganisationDetailPage";
 import { CreateFoodListingPage } from "@/features/donations/CreateFoodListingPage";
+import { EditFoodListingPage } from "@/features/donations/EditFoodListingPage";
 import { MyListingsPage } from "@/features/donations/MyListingsPage";
 import { FoodListingDetailPage } from "@/features/donations/FoodListingDetailPage";
 import { BrowseFoodPage } from "@/features/discovery/BrowseFoodPage";
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
           // Food listings
           { path: "donations/new", element: <CreateFoodListingPage /> },
           { path: "donations/my-listings", element: <MyListingsPage /> },
+          { path: "donations/:id/edit", element: <EditFoodListingPage /> },
           { path: "donations/:id", element: <FoodListingDetailPage /> },
           { path: "donations", element: <BrowseFoodPage /> },
           { path: "requests/my", element: <MyRequestsPage /> },

@@ -1,21 +1,20 @@
 package za.co.y2ih.lastplate.modules.foodlisting.infrastructure.persistence;
 
 import jakarta.persistence.LockModeType;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import za.co.y2ih.lastplate.modules.foodlisting.domain.model.FoodCategory;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.model.FoodListing;
-import za.co.y2ih.lastplate.modules.foodlisting.domain.model.ListingStatus;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Listing persistence. Browsing and searching available food is done by the discovery module
+ * ({@code DiscoverySearchRepository}); this repository only serves a provider's own listings.
+ */
 public interface FoodListingRepository extends JpaRepository<FoodListing, UUID> {
 
     List<FoodListing> findByOrganisationIdOrderByCreatedAtDesc(UUID organisationId);
@@ -31,12 +30,4 @@ public interface FoodListingRepository extends JpaRepository<FoodListing, UUID> 
     @Query("SELECT f FROM FoodListing f WHERE f.id = :id AND f.organisationId = :organisationId")
     Optional<FoodListing> findByIdAndOrganisationIdForUpdate(
             @Param("id") UUID id, @Param("organisationId") UUID organisationId);
-
-    // Two explicit methods instead of "(:category IS NULL OR f.category = :category)".
-    // A nullable enum parameter cannot be typed reliably against a PostgreSQL native enum column.
-    Page<FoodListing> findByStatusAndCollectionDeadlineAfter(
-            ListingStatus status, Instant now, Pageable pageable);
-
-    Page<FoodListing> findByStatusAndCategoryAndCollectionDeadlineAfter(
-            ListingStatus status, FoodCategory category, Instant now, Pageable pageable);
 }

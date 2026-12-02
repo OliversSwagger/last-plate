@@ -10,7 +10,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 import za.co.y2ih.lastplate.modules.identity.infrastructure.persistence.UserRepository;
 
-// Personal Changes for Local Development
 import org.springframework.context.annotation.Profile;
 
 /**
@@ -22,6 +21,7 @@ import org.springframework.context.annotation.Profile;
  */
 @Configuration
 @EnableWebSecurity
+@Profile("!local")
 public class SecurityConfiguration {
 
     private final CorsConfigurationSource corsConfigurationSource;

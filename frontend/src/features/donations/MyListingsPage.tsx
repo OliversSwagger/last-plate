@@ -6,8 +6,14 @@ import {
   CATEGORY_LABELS,
   DELIVERY_LABELS,
   STATUS_LABELS,
+  type FoodListing,
   type ListingStatus,
 } from "@/types/foodListing";
+
+/** A DRAFT or AVAILABLE listing whose collection location has not been confirmed yet. */
+function needsLocation(listing: FoodListing): boolean {
+  return (listing.status === "DRAFT" || listing.status === "AVAILABLE") && !listing.locationConfirmed;
+}
 
 function statusClass(status: ListingStatus): string {
   const map: Record<ListingStatus, string> = {
@@ -41,6 +47,12 @@ export function MyListingsPage() {
   if (isLoading) return <p className="text-gray-500">Loading…</p>;
   if (error) return <p className="text-red-600">{(error as Error).message}</p>;
 
+  const actionError = publishMutation.isError
+    ? (publishMutation.error as Error).message
+    : withdrawMutation.isError
+      ? (withdrawMutation.error as Error).message
+      : null;
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -49,6 +61,10 @@ export function MyListingsPage() {
           <Button>+ New Listing</Button>
         </Link>
       </div>
+
+      {actionError && (
+        <p role="alert" className="mb-4 text-sm text-red-600">{actionError}</p>
+      )}
 
       {!listings?.length && (
         <div className="rounded-lg border bg-white p-10 text-center text-gray-500">
@@ -80,14 +96,27 @@ export function MyListingsPage() {
 
             <p className="mt-2 text-sm text-gray-500">{DELIVERY_LABELS[listing.deliveryArrangement]}{listing.deliveryFeeRands ? ` — R${listing.deliveryFeeRands}` : ""}</p>
 
-            <div className="mt-4 flex gap-2">
+            {needsLocation(listing) && (
+              <p className="mt-2 inline-block rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
+                Location not confirmed
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-2">
               {listing.status === "DRAFT" && (
                 <Button size="sm" onClick={() => publishMutation.mutate(listing.id)}
-                  disabled={publishMutation.isPending}>Publish</Button>
+                  disabled={publishMutation.isPending || !listing.locationConfirmed}>Publish</Button>
               )}
               {listing.status === "AVAILABLE" && (
                 <Button size="sm" variant="outline" onClick={() => withdrawMutation.mutate(listing.id)}
                   disabled={withdrawMutation.isPending}>Withdraw</Button>
+              )}
+              {(listing.status === "DRAFT" || listing.status === "AVAILABLE") && (
+                <Link to={`/donations/${listing.id}/edit`}>
+                  <Button size="sm" variant="outline">
+                    {needsLocation(listing) ? "Confirm location" : "Edit"}
+                  </Button>
+                </Link>
               )}
               <Link to={`/requests/incoming/${listing.id}`}>
                 <Button size="sm" variant="outline">Requests</Button>
@@ -96,6 +125,11 @@ export function MyListingsPage() {
                 <Button size="sm" variant="outline">View</Button>
               </Link>
             </div>
+            {listing.status === "DRAFT" && !listing.locationConfirmed && (
+              <p className="mt-2 text-xs text-gray-600">
+                Confirm the collection location before publishing this listing.
+              </p>
+            )}
           </div>
         ))}
       </div>

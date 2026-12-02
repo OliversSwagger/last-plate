@@ -2,18 +2,14 @@ package za.co.y2ih.lastplate.modules.foodlisting.application.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.exception.FoodListingNotFoundException;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.exception.LocationNotConfirmedException;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.model.DeliveryArrangement;
-import za.co.y2ih.lastplate.modules.foodlisting.domain.model.FoodCategory;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.model.FoodListing;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.model.GeoCoordinates;
-import za.co.y2ih.lastplate.modules.foodlisting.domain.model.ListingStatus;
 import za.co.y2ih.lastplate.modules.foodlisting.infrastructure.persistence.FoodListingRepository;
 import za.co.y2ih.lastplate.modules.foodlisting.infrastructure.persistence.ListingLocationRepository;
 import za.co.y2ih.lastplate.modules.foodlisting.infrastructure.web.dto.CreateFoodListingRequest;
@@ -21,7 +17,6 @@ import za.co.y2ih.lastplate.modules.organisation.domain.model.Organisation;
 import za.co.y2ih.lastplate.modules.organisation.domain.model.OrganisationStatus;
 import za.co.y2ih.lastplate.modules.organisation.domain.model.PlatformRole;
 
-import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -170,17 +165,6 @@ public class FoodListingService {
     public FoodListing getListingById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new FoodListingNotFoundException(id));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<FoodListing> getAvailableListings(FoodCategory category, Pageable pageable) {
-        Instant now = Instant.now();
-        if (category == null) {
-            return repository.findByStatusAndCollectionDeadlineAfter(
-                    ListingStatus.AVAILABLE, now, pageable);
-        }
-        return repository.findByStatusAndCategoryAndCollectionDeadlineAfter(
-                ListingStatus.AVAILABLE, category, now, pageable);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────

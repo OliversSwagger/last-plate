@@ -1,9 +1,6 @@
 package za.co.y2ih.lastplate.modules.foodlisting.infrastructure.web;
 
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,11 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import za.co.y2ih.lastplate.infrastructure.security.AuthenticatedUserContext;
 import za.co.y2ih.lastplate.modules.foodlisting.application.service.FoodListingService;
-import za.co.y2ih.lastplate.modules.foodlisting.domain.model.FoodCategory;
 import za.co.y2ih.lastplate.modules.foodlisting.domain.model.FoodListing;
 import za.co.y2ih.lastplate.modules.foodlisting.infrastructure.web.dto.CreateFoodListingRequest;
 import za.co.y2ih.lastplate.modules.foodlisting.infrastructure.web.dto.FoodListingResponse;
@@ -67,19 +62,6 @@ public class FoodListingController {
     @GetMapping("/{id}")
     public ResponseEntity<FoodListingResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(FoodListingResponse.from(foodListingService.getListingById(id)));
-    }
-
-    /** Browse available listings (Service Consumers + Providers). */
-    @GetMapping
-    public ResponseEntity<Page<FoodListingResponse>> getAvailable(
-            @RequestParam(required = false) FoodCategory category,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        PageRequest pageable = PageRequest.of(page, size, Sort.by("collectionDeadline").ascending());
-        Page<FoodListingResponse> result =
-                foodListingService.getAvailableListings(category, pageable)
-                        .map(FoodListingResponse::from);
-        return ResponseEntity.ok(result);
     }
 
     /** Update a listing. */

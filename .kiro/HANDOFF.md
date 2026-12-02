@@ -29,7 +29,7 @@ Written 1 December 2026. This is a snapshot for anyone (or any new session) pick
 - Cognito access tokens carry no email. On a user's first sign-in the backend reads the email from the Cognito UserInfo endpoint and stores it. Failures are explicit: 403 `EMAIL_REQUIRED`, 503 `USER_INFO_UNAVAILABLE`, 409 `ACCOUNT_CONFLICT`. Known users never trigger a network call. `users.email` stays `NOT NULL`.
 - `UserResolutionFilter` is deliberately not a Spring bean and is registered after `BearerTokenAuthenticationFilter`.
 - PostgreSQL native enums use `@JdbcTypeCode(SqlTypes.NAMED_ENUM)`. Do not use nullable enum parameters in queries.
-- The Product Owner keeps `@Profile("!local")` on `SecurityConfiguration` for local convenience. **With the `local` profile there is no security chain and no resolved user**, so organisation, listing, request and handover calls fail. Remove it before any deployment.
+- Local development uses the `local` profile (`SPRING_PROFILES_ACTIVE=local`). `SecurityConfiguration` is `@Profile("!local")` and `LocalSecurityConfiguration` is `@Profile("local")`, so exactly one chain exists per profile. Under `local` there is no Cognito: `LocalDevUserFilter` reads the `X-Dev-User-Email` header and resolves or creates the user (subject `local-dev|<email>`); a missing or invalid header gives 401 `DEV_USER_REQUIRED` (health and CORS preflight excepted). The backend binds to 127.0.0.1 and refuses to start under `local` otherwise. The frontend sends the header only when `import.meta.env.DEV` is true and `VITE_DEV_USER_EMAIL` (in `frontend/.env.local`) is set; change persona by restarting `npm run dev`. Admin: `UPDATE users SET is_admin = true WHERE email = '...'`. Never use the `local` profile in any deployment. **Implemented, not verified:** the PO has not yet run the new backend or frontend tests (see README for commands).
 
 ## Open decisions for the Product Owner
 1. Approve the AWS SDK dependency (`software.amazon.awssdk:sesv2`) for the Amazon SES adapter.
@@ -37,10 +37,11 @@ Written 1 December 2026. This is a snapshot for anyone (or any new session) pick
 3. Whether to build the PostGIS distance search (Spec 04) before release.
 
 ## How to run locally
-- Backend, with security on (do not use the `local` profile). Set only the password; the URL and username default to `lastplate_dev` on localhost as `lastplate_user`, and `DB_URL` / `DB_USERNAME` override them:
-  `$env:DB_PASSWORD = "<your password>"`, then `mvn spring-boot:run`.
-  In an IDE, set `DB_PASSWORD` as an environment variable in the run configuration and make sure no `local` profile is active.
-- Frontend: `npm install`, `npm run dev` (port 5173).
+- Backend, development database `lastplate_dev`, `local` profile. `DB_PASSWORD` is required and has no default. The URL and username default to `lastplate_dev` on localhost as `lastplate_user`; `DB_URL` / `DB_USERNAME` override them only if needed:
+  `$env:DB_PASSWORD = "<your password>"`, `$env:SPRING_PROFILES_ACTIVE = "local"`, then `mvn spring-boot:run`.
+  In an IDE, set `DB_PASSWORD` as an environment variable and `SPRING_PROFILES_ACTIVE=local` in the run configuration.
+- Backend tests, test database `lastplate_test`, in a **separate terminal** with no development variables set: `$env:TEST_DB_PASSWORD = "<password of lastplate_user on lastplate_test>"`, then `mvn test`. The test URL and user are fixed in `backend/src/test/resources/application-test.yml`; `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` are not used by tests. See `README.md` for the exact commands.
+- Frontend: `npm install`, put `VITE_DEV_USER_EMAIL=you@example.com` in `frontend/.env.local` (local dev auth, see README), then `npm run dev` (port 5173).
 - Cognito app client must allow scopes `openid`, `email`, `phone`, the callback `http://localhost:5173/auth/callback`, the sign-out URL `http://localhost:5173`, and read access to the `email` attribute. Sign out and in again after changing scopes.
 - First administrator: after that user has signed in once, run
   `UPDATE users SET is_admin = true WHERE email = '<their email>';`

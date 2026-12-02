@@ -14,7 +14,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://localhost:8080",
+        // 127.0.0.1, not "localhost": under the local profile the backend listens on IPv4 loopback
+        // only, and "localhost" can resolve to IPv6 first on some Node versions.
+        target: "http://127.0.0.1:8080",
         changeOrigin: true,
       },
     },
