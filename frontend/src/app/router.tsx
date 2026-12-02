@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
-import { HealthCheck } from "@/features/health/HealthCheck";
+import { HomePage } from "@/features/home/HomePage";
 import { LoginPage } from "@/features/authentication/LoginPage";
 import { AuthCallbackPage } from "@/features/authentication/AuthCallbackPage";
 import { RegisterOrganisationPage } from "@/features/organisations/RegisterOrganisationPage";
@@ -37,7 +37,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HealthCheck />,
+        element: <HomePage />,
       },
       // Protected routes
       {
