@@ -59,6 +59,10 @@ geocoding:
   provider: ${GEOCODING_PROVIDER:disabled}
   aws:
     region: ${GEOCODING_AWS_REGION:eu-west-1}
+    # Optional Amazon Location API key for LOCAL DEVELOPMENT ONLY. Empty by default, so the AWS default
+    # credential chain (the instance role in production) is used. Set GEOCODING_API_KEY in the
+    # environment of the shell that starts the backend. Never write a key value in this file.
+    api-key: ${GEOCODING_API_KEY:}
   low-confidence-threshold: 0.80
   rate-limit:
     requests-per-minute: 20

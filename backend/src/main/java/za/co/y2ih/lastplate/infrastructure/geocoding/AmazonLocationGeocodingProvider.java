@@ -22,7 +22,8 @@ import java.util.List;
  * request uses {@code IntendedUse=Storage} as the provider terms require. Search origins use
  * {@code SingleUse} and are never stored.</p>
  *
- * <p>Privacy: the address text, labels and coordinates are never logged.</p>
+ * <p>Privacy: the address text, labels and coordinates are never logged. The optional API key is a
+ * secret and is never logged, echoed in a message or kept in an exception chain.</p>
  */
 public class AmazonLocationGeocodingProvider implements GeocodingProvider {
 
@@ -33,9 +34,16 @@ public class AmazonLocationGeocodingProvider implements GeocodingProvider {
     private static final Logger log = LoggerFactory.getLogger(AmazonLocationGeocodingProvider.class);
 
     private final GeoPlacesClient client;
+    /** Optional Amazon Location API key (local development), or null. A secret: never log or echo it. */
+    private final String apiKey;
 
     public AmazonLocationGeocodingProvider(GeoPlacesClient client) {
+        this(client, null);
+    }
+
+    public AmazonLocationGeocodingProvider(GeoPlacesClient client, String apiKey) {
         this.client = client;
+        this.apiKey = apiKey == null || apiKey.isBlank() ? null : apiKey.trim();
     }
 
     @Override
@@ -48,15 +56,19 @@ public class AmazonLocationGeocodingProvider implements GeocodingProvider {
             throw new InvalidGeocodeQueryException("Address must not exceed " + MAX_QUERY_LENGTH + " characters");
         }
 
-        GeocodeRequest request = GeocodeRequest.builder()
+        GeocodeRequest.Builder requestBuilder = GeocodeRequest.builder()
                 .queryText(query)
                 .filter(filter -> filter.includeCountries(COUNTRY_FILTER))
                 .maxResults(MAX_RESULTS)
                 .language("en")
                 .intendedUse(purpose == GeocodePurpose.LISTING_LOCATION
                         ? GeocodeIntendedUse.STORAGE
-                        : GeocodeIntendedUse.SINGLE_USE)
-                .build();
+                        : GeocodeIntendedUse.SINGLE_USE);
+        if (apiKey != null) {
+            // Only when configured; otherwise the request is authorised by the client's AWS credentials
+            requestBuilder.key(apiKey);
+        }
+        GeocodeRequest request = requestBuilder.build();
 
         GeocodeResponse response;
         try {
@@ -70,7 +82,10 @@ public class AmazonLocationGeocodingProvider implements GeocodingProvider {
             // status only: the exception message could echo the query.
             int status = e instanceof AwsServiceException ase ? ase.statusCode() : -1;
             log.error("Amazon Location geocode failed: {} (status {})", e.getClass().getSimpleName(), status);
-            throw new GeocodingUnavailableException("Address search is temporarily unavailable", e);
+            // With an API key configured the SDK exception is not chained: the key travels in the
+            // request URL, and an HTTP-client cause could carry it into a stack trace.
+            throw new GeocodingUnavailableException("Address search is temporarily unavailable",
+                    apiKey == null ? e : null);
         }
 
         List<GeocodeCandidate> candidates = new ArrayList<>();

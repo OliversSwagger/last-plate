@@ -2,6 +2,7 @@ import { useAuth } from "react-oidc-context";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/components/common/LogoMark";
 
 export function LoginPage() {
   const auth = useAuth();
@@ -15,8 +16,9 @@ export function LoginPage() {
   }, [auth.isAuthenticated, navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md rounded-lg border bg-white p-8 shadow-sm text-center">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-lg border border-t-4 border-t-highlight bg-card p-8 shadow-sm text-center">
+        <LogoMark variant="light" className="mx-auto mb-3 h-16 w-16" />
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Last Plate</h1>
         <p className="text-gray-500 mb-8">Food Rescue Platform</p>
         <Button

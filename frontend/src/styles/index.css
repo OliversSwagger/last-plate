@@ -1,1 +1,207 @@
 @import "tailwindcss";
+
+/*
+ * Last Plate design tokens: the "Community Garden" palette.
+ *
+ * Layer 1, brand palette (the only place hex values appear):
+ *   Spruce #1F5A43  primary: navbar, primary buttons, headings, links, hero
+ *   Carrot #F28C28  highlight: key highlights, active-nav accent, secondary actions
+ *   Ink    #1B2A22  body text, footer
+ *   Oat    #F7F3EA  page background
+ *   Leaf   #6FAE7F  supporting: success, borders, tints
+ *   Mint   #DCEBDD  supporting: success surfaces, hover surfaces
+ *   Moss   #5B6B61  muted text (captions, placeholders, input borders)
+ *   White  #FFFFFF  cards, forms and content surfaces
+ *
+ * Carrot is a light colour: it always carries Ink text, never white text. On Spruce it is used only for
+ * large text (the hero phrase) and for underlines and bars, because small Carrot text on Spruce is 3.3:1.
+ *
+ * Layer 2, semantic tokens (shadcn/ui naming): background, foreground, card, primary, secondary,
+ * muted, accent, border, input, ring, destructive, plus "dark", "highlight" and "link".
+ * Components should use these (bg-primary, text-foreground, bg-dark ...), not raw hex values.
+ *
+ * Layer 3, legacy scale aliases: existing pages were written with Tailwind's gray, blue and green
+ * scales (text-gray-700, bg-blue-100, text-green-800 ...). Those scales are mapped onto the palette
+ * below, so every page follows the palette without per-page edits. red, yellow and orange keep their
+ * Tailwind defaults on purpose: they carry meaning (error, pending, attention) that must stay clear.
+ *
+ * Text contrast (WCAG ratios, calculated): White on Spruce 8.1:1; Oat on Spruce 7.3:1; Mint on Spruce
+ * 6.5:1; Ink on Oat 13.5:1; Ink on White 15:1; Ink on Carrot 6.1:1; Carrot on Ink 6.1:1; Spruce on Oat
+ * 7.3:1; Moss on Oat 5.1:1 and on White 5.6:1.
+ */
+
+:root {
+  /* Layer 1: brand palette */
+  --ga-spruce: #1F5A43;
+  --ga-carrot: #F28C28;
+  --ga-ink: #1B2A22;
+  --ga-oat: #F7F3EA;
+  --ga-leaf: #6FAE7F;
+  --ga-mint: #DCEBDD;
+  --ga-moss: #5B6B61;
+  --ga-white: #FFFFFF;
+
+  /* Layer 2: semantic tokens */
+  --background: var(--ga-oat);
+  --foreground: var(--ga-ink);
+  --card: var(--ga-white);
+  --card-foreground: var(--ga-ink);
+
+  /* Primary: Spruce with white text */
+  --primary: var(--ga-spruce);
+  --primary-foreground: var(--ga-white);
+  --primary-hover: color-mix(in srgb, var(--ga-spruce) 85%, var(--ga-ink));
+
+  /* Secondary actions and highlights: Carrot with Ink text */
+  --secondary: var(--ga-carrot);
+  --secondary-foreground: var(--ga-ink);
+  --secondary-hover: color-mix(in srgb, var(--ga-carrot) 88%, var(--ga-ink));
+  --highlight: var(--ga-carrot);
+
+  --muted: color-mix(in srgb, var(--ga-oat) 45%, white);
+  --muted-foreground: var(--ga-moss);
+
+  --accent: var(--ga-mint);
+  --accent-foreground: var(--ga-spruce);
+
+  /* Dark sections: navbar and hero (Spruce). The footer uses Ink directly. */
+  --dark: var(--ga-spruce);
+  --dark-foreground: var(--ga-oat);
+
+  /* Text links on light surfaces */
+  --link: var(--ga-spruce);
+
+  --destructive: #B42318;
+  --destructive-foreground: var(--ga-white);
+
+  --border: color-mix(in srgb, var(--ga-leaf) 40%, white);
+  --input: color-mix(in srgb, var(--ga-moss) 75%, white);
+  --ring: var(--ga-spruce);
+}
+
+@theme inline {
+  /* Brand colours as utilities: bg-spruce, bg-carrot, bg-ink, bg-oat, bg-leaf, bg-mint, text-moss ... */
+  --color-spruce: var(--ga-spruce);
+  --color-carrot: var(--ga-carrot);
+  --color-ink: var(--ga-ink);
+  --color-oat: var(--ga-oat);
+  --color-leaf: var(--ga-leaf);
+  --color-mint: var(--ga-mint);
+  --color-moss: var(--ga-moss);
+
+  /* Semantic colours as utilities */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-highlight: var(--highlight);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-dark: var(--dark);
+  --color-dark-foreground: var(--dark-foreground);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Layer 3: legacy "gray" scale -> Oat and Moss neutrals. 500 is Moss, 800 is Ink, 900 is Spruce
+     so headings and titles (text-gray-900) are Spruce. */
+  --color-gray-50: color-mix(in srgb, var(--ga-oat) 40%, white);
+  --color-gray-100: var(--ga-oat);
+  --color-gray-200: color-mix(in srgb, var(--ga-moss) 22%, white);
+  --color-gray-300: color-mix(in srgb, var(--ga-moss) 75%, white);
+  --color-gray-400: color-mix(in srgb, var(--ga-moss) 60%, white);
+  --color-gray-500: var(--ga-moss);
+  --color-gray-600: color-mix(in srgb, var(--ga-moss) 70%, var(--ga-ink));
+  --color-gray-700: color-mix(in srgb, var(--ga-moss) 35%, var(--ga-ink));
+  --color-gray-800: var(--ga-ink);
+  --color-gray-900: var(--ga-spruce);
+
+  /* Legacy "blue" scale -> links, information, in-progress. Surfaces are neutral Moss tints so they
+     stay distinct from the green success surfaces; 500 to 600 are Spruce for focus rings and links. */
+  --color-blue-50: color-mix(in srgb, var(--ga-moss) 6%, white);
+  --color-blue-100: color-mix(in srgb, var(--ga-moss) 14%, white);
+  --color-blue-200: color-mix(in srgb, var(--ga-moss) 28%, white);
+  --color-blue-300: color-mix(in srgb, var(--ga-moss) 45%, white);
+  --color-blue-400: color-mix(in srgb, var(--ga-moss) 60%, white);
+  --color-blue-500: var(--ga-spruce);
+  --color-blue-600: var(--ga-spruce);
+  --color-blue-700: color-mix(in srgb, var(--ga-spruce) 85%, var(--ga-ink));
+  --color-blue-800: color-mix(in srgb, var(--ga-moss) 35%, var(--ga-ink));
+  --color-blue-900: var(--ga-ink);
+
+  /* Legacy "green" scale -> success and approval (Mint and Leaf surfaces; 600 and above are dark text) */
+  --color-green-50: color-mix(in srgb, var(--ga-mint) 50%, white);
+  --color-green-100: var(--ga-mint);
+  --color-green-200: color-mix(in srgb, var(--ga-leaf) 45%, white);
+  --color-green-300: color-mix(in srgb, var(--ga-leaf) 75%, white);
+  --color-green-400: var(--ga-leaf);
+  --color-green-500: var(--ga-leaf);
+  --color-green-600: color-mix(in srgb, var(--ga-spruce) 75%, var(--ga-leaf));
+  --color-green-700: var(--ga-spruce);
+  --color-green-800: color-mix(in srgb, var(--ga-spruce) 85%, var(--ga-ink));
+  --color-green-900: var(--ga-ink);
+}
+
+@layer base {
+  /* Tailwind v4 borders default to currentColor; use the palette border colour everywhere. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--background);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One visible focus style for links and anything without its own ring. Components that define
+     their own ring (inputs, buttons) override this through utilities. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select {
+    background-color: var(--card);
+    color: var(--foreground);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in srgb, var(--ga-moss) 70%, white);
+  }
+
+  input:disabled,
+  textarea:disabled,
+  select:disabled {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background-color: var(--ga-mint);
+    color: var(--ga-spruce);
+  }
+}

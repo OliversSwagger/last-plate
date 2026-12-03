@@ -111,6 +111,7 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 # Make sure nothing from a development shell is set in this window
 Remove-Item Env:DB_URL, Env:DB_USERNAME, Env:DB_PASSWORD, Env:SPRING_PROFILES_ACTIVE -ErrorAction SilentlyContinue
 Remove-Item Env:SPRING_DATASOURCE_URL, Env:SPRING_DATASOURCE_USERNAME, Env:SPRING_DATASOURCE_PASSWORD -ErrorAction SilentlyContinue
+Remove-Item Env:GEOCODING_PROVIDER, Env:GEOCODING_API_KEY, Env:GEOCODING_AWS_REGION -ErrorAction SilentlyContinue
 
 $env:TEST_DB_PASSWORD = "<password of lastplate_user on lastplate_test>"   # required: there is no default
 
@@ -134,8 +135,9 @@ If a test run says it is not connected to `lastplate_test` or that more than the
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Allowed frontend origin. No wildcard in production |
 | `GEOCODING_PROVIDER` | `disabled` | `disabled` or `amazon-location` (address search for listing locations and search origins) |
 | `GEOCODING_AWS_REGION` | `eu-west-1` | Amazon Location Service region |
+| `GEOCODING_API_KEY` | empty | Optional Amazon Location API key, local development only. Set it in the shell environment, never in a file. See `docs/DISCOVERY_AND_GEOCODING_SETUP.md` section 3.1.1 |
 
-AWS credentials are never set through configuration: the backend uses the default AWS credential chain (the instance role in production).
+AWS credentials are never set through configuration: the backend uses the default AWS credential chain (the instance role in production), unless the optional `GEOCODING_API_KEY` is set for local development.
 
 ### Food discovery and address search
 

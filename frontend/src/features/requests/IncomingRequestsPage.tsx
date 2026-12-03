@@ -98,7 +98,6 @@ export function IncomingRequestsPage() {
                     size="sm"
                     onClick={() => approveMutation.mutate(req.id)}
                     disabled={approveMutation.isPending}
-                    className="bg-green-600 hover:bg-green-700"
                   >
                     Approve
                   </Button>

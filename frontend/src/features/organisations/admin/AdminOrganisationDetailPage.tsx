@@ -96,7 +96,7 @@ export function AdminOrganisationDetailPage() {
         <div className="flex flex-wrap gap-2">
           {isPending && (
             <>
-              <Button onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending} className="bg-green-600 hover:bg-green-700">Approve</Button>
+              <Button onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending}>Approve</Button>
               <Button onClick={() => rejectMutation.mutate()} disabled={rejectMutation.isPending} variant="destructive">Reject</Button>
               <Button onClick={() => requestInfoMutation.mutate()} disabled={requestInfoMutation.isPending} variant="outline">Request More Info</Button>
             </>
@@ -105,7 +105,7 @@ export function AdminOrganisationDetailPage() {
             <Button onClick={() => suspendMutation.mutate()} disabled={suspendMutation.isPending} variant="destructive">Suspend</Button>
           )}
           {isSuspended && (
-            <Button onClick={() => reactivateMutation.mutate()} disabled={reactivateMutation.isPending} className="bg-green-600 hover:bg-green-700">Reactivate</Button>
+            <Button onClick={() => reactivateMutation.mutate()} disabled={reactivateMutation.isPending}>Reactivate</Button>
           )}
           {!isPending && !isApproved && !isSuspended && (
             <p className="text-gray-500 text-sm">No actions available for status: {STATUS_LABELS[org.status]}</p>

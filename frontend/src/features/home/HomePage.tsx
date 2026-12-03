@@ -11,11 +11,11 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10 py-6">
-      <section className="space-y-4">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Surplus food, shared with the people who need it
+      <section className="space-y-4 rounded-xl border-b-4 border-highlight bg-dark px-6 py-10 text-dark-foreground shadow-sm sm:px-10">
+        <h1 className="text-3xl font-bold text-white">
+          Surplus food, shared with the <span className="text-highlight">people who need it</span>
         </h1>
-        <p className="text-lg text-gray-700">
+        <p className="text-lg text-dark-foreground/90">
           Last Plate is a food rescue platform. It connects organisations that have surplus,
           edible food (restaurants, supermarkets, bakeries, caterers, farms and distributors)
           with soup kitchens and community feeding organisations that can put it to use.
@@ -24,15 +24,24 @@ export function HomePage() {
           {auth.isAuthenticated ? (
             <>
               <Link to="/organisations/dashboard">
-                <Button>My Organisation</Button>
+                <Button variant="secondary" className="focus-visible:ring-white focus-visible:ring-offset-dark">
+                  My Organisation
+                </Button>
               </Link>
               <Link to="/donations">
-                <Button variant="outline">Browse available food</Button>
+                <Button
+                  variant="outline"
+                  className="border-dark-foreground/70 bg-transparent text-dark-foreground shadow-none hover:bg-dark-foreground/10 hover:text-dark-foreground focus-visible:ring-white focus-visible:ring-offset-dark"
+                >
+                  Browse available food
+                </Button>
               </Link>
             </>
           ) : (
             <Link to="/login">
-              <Button>Sign in or create an account</Button>
+              <Button variant="secondary" className="focus-visible:ring-white focus-visible:ring-offset-dark">
+                Sign in or create an account
+              </Button>
             </Link>
           )}
         </div>
@@ -81,7 +90,7 @@ export function HomePage() {
         </ol>
       </section>
 
-      <section className="rounded-lg border bg-gray-50 p-5">
+      <section className="rounded-lg border border-l-4 border-l-secondary bg-card p-5">
         <h2 className="text-lg font-semibold text-gray-900">Good to know</h2>
         <ul className="mt-2 list-disc space-y-1 pl-6 text-gray-700">
           <li>Last Plate does not process payments. Any delivery fee is agreed on the platform and paid directly between the organisations.</li>

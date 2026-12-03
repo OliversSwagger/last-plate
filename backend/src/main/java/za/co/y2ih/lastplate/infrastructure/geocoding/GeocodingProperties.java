@@ -19,7 +19,29 @@ public record GeocodingProperties(
         @DefaultValue("0.80") double lowConfidenceThreshold,
         @DefaultValue RateLimit rateLimit) {
 
-    public record Aws(@DefaultValue("eu-west-1") String region) {
+    /**
+     * Amazon Location settings.
+     *
+     * @param region  AWS region of the Amazon Location endpoint
+     * @param apiKey  optional Amazon Location API key, for local development. Supplied only through the
+     *                {@code GEOCODING_API_KEY} environment variable; empty by default. When set, requests
+     *                are authorised by the key instead of AWS credentials. It is a secret: it is excluded
+     *                from {@link #toString()} and must never be logged.
+     */
+    public record Aws(
+            @DefaultValue("eu-west-1") String region,
+            @DefaultValue("") String apiKey) {
+
+        /** Whether an API key is configured (a blank value counts as not configured). */
+        public boolean hasApiKey() {
+            return apiKey != null && !apiKey.isBlank();
+        }
+
+        /** A record's default toString prints every field, so the key is deliberately left out. */
+        @Override
+        public String toString() {
+            return "Aws[region=" + region + ", apiKey=" + (hasApiKey() ? "<set>" : "<not set>") + "]";
+        }
     }
 
     public record RateLimit(@DefaultValue("20") int requestsPerMinute) {

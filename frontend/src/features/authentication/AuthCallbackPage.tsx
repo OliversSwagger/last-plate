@@ -19,7 +19,7 @@ export function AuthCallbackPage() {
 
   if (auth.error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
           <p className="text-red-700 font-semibold">Authentication failed</p>
           <p className="text-red-600 mt-2">{auth.error.message}</p>
@@ -29,7 +29,7 @@ export function AuthCallbackPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
+    <div className="flex min-h-screen items-center justify-center bg-background">
       <p className="text-gray-500">Signing you in…</p>
     </div>
   );

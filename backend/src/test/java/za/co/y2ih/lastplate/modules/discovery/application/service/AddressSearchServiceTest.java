@@ -46,7 +46,7 @@ class AddressSearchServiceTest {
 
     @BeforeEach
     void setUp() {
-        properties = new GeocodingProperties("disabled", new GeocodingProperties.Aws("eu-west-1"),
+        properties = new GeocodingProperties("disabled", new GeocodingProperties.Aws("eu-west-1", ""),
                 0.80, new GeocodingProperties.RateLimit(20));
         user = new User("sub-1", "user@example.test", "User");
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
@@ -173,7 +173,7 @@ class AddressSearchServiceTest {
 
     @Test
     void shouldUseTheConfiguredThreshold() {
-        properties = new GeocodingProperties("disabled", new GeocodingProperties.Aws("eu-west-1"),
+        properties = new GeocodingProperties("disabled", new GeocodingProperties.Aws("eu-west-1", ""),
                 0.5, new GeocodingProperties.RateLimit(20));
         when(provider.geocode(any(), any())).thenReturn(List.of(candidate(0.6, "PointAddress")));
 

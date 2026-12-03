@@ -1,11 +1,25 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/components/common/LogoMark";
 
 // Amazon Cognito hosted UI domain of the user pool (same default as the backend UserInfo URI).
 const COGNITO_DOMAIN =
   (import.meta.env.VITE_COGNITO_DOMAIN as string | undefined)?.trim() ||
   "https://eu-west-1xekcrone6.auth.eu-west-1.amazoncognito.com";
+
+// Navigation bar: Spruce with Oat text. The page you are on is white, bold and underlined in Carrot;
+// other links turn white on hover. Carrot is used only for the underline and the bar, because small
+// Carrot text on Spruce is just 3.3:1. Focus outlines are white so they show on the dark bar.
+const NAV_LINK_BASE =
+  "rounded-sm text-sm underline-offset-8 decoration-2 decoration-highlight " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
+function navLinkClass({ isActive }: { isActive: boolean }): string {
+  return isActive
+    ? `${NAV_LINK_BASE} font-semibold text-white underline`
+    : `${NAV_LINK_BASE} text-dark-foreground/85 hover:text-white hover:underline`;
+}
 
 export function Navigation() {
   const auth = useAuth();
@@ -34,45 +48,53 @@ export function Navigation() {
   };
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="flex flex-col">
-          <span className="text-xl font-bold text-gray-900">Last Plate</span>
-          <span className="text-xs text-gray-500">Food Rescue Platform</span>
+    <nav className="border-b-4 border-highlight bg-dark text-dark-foreground shadow-sm">
+      <div className="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <Link
+          to="/"
+          className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <LogoMark variant="dark" className="h-10 w-10" />
+          <span className="flex flex-col">
+            <span className="text-xl font-bold leading-tight text-white">Last Plate</span>
+            <span className="text-xs text-dark-foreground/75">Food Rescue Platform</span>
+          </span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {auth.isAuthenticated ? (
             <>
-              <Link to="/organisations/dashboard" className="text-sm text-gray-600 hover:text-gray-900">
+              <NavLink to="/organisations/dashboard" className={navLinkClass}>
                 My Organisation
-              </Link>
-              <Link to="/donations/my-listings" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/donations/my-listings" className={navLinkClass}>
                 My Listings
-              </Link>
-              <Link to="/requests/my" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/requests/my" className={navLinkClass}>
                 My Requests
-              </Link>
-              <Link to="/handovers" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/handovers" className={navLinkClass}>
                 Handovers
-              </Link>
-              <Link to="/impact" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/impact" className={navLinkClass}>
                 Impact
-              </Link>
-              <Link to="/reports/my" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/reports/my" className={navLinkClass}>
                 Reports
-              </Link>
-              <Link to="/admin/trust" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/admin/trust" className={navLinkClass}>
                 Trust &amp; Safety
-              </Link>
-              <Link to="/donations" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              {/* "end": /donations/my-listings is its own link, so Browse Food is active only on /donations */}
+              <NavLink to="/donations" end className={navLinkClass}>
                 Browse Food
-              </Link>
-              <Link to="/admin/organisations" className="text-sm text-gray-600 hover:text-gray-900">
+              </NavLink>
+              <NavLink to="/admin/organisations" className={navLinkClass}>
                 Admin
-              </Link>
+              </NavLink>
               <Button
                 variant="outline"
                 size="sm"
+                className="border-dark-foreground/70 bg-transparent text-dark-foreground shadow-none hover:bg-dark-foreground/10 hover:text-dark-foreground focus-visible:ring-white focus-visible:ring-offset-dark"
                 onClick={() => void handleSignOut()}
               >
                 Sign Out
@@ -80,7 +102,9 @@ export function Navigation() {
             </>
           ) : (
             <Link to="/login">
-              <Button size="sm">Sign In</Button>
+              <Button variant="secondary" size="sm" className="focus-visible:ring-white focus-visible:ring-offset-dark">
+                Sign In
+              </Button>
             </Link>
           )}
         </div>

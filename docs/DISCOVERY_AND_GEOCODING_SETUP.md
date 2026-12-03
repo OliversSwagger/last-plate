@@ -34,6 +34,7 @@ Settings live in `backend/src/main/resources/application.yml`. No secrets are in
 |---|---|---|
 | `GEOCODING_PROVIDER` | `disabled` | `disabled`: no AWS calls, "Find address" reports that address search is unavailable. `amazon-location`: use Amazon Location Service Places. Any other value stops the application from starting. |
 | `GEOCODING_AWS_REGION` | `eu-west-1` | Region of the Amazon Location Service endpoint. |
+| `GEOCODING_API_KEY` | empty | Optional Amazon Location API key, for local development only (see 3.1.1). Environment variable only; never written to a file. |
 
 Other settings (change in `application.yml`):
 
@@ -50,6 +51,45 @@ The other backend variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `COGNITO_IS
 ### 3.1 Credentials
 
 The backend uses the default AWS credential provider chain. In production this is the instance role of the backend service. Locally it is your AWS profile or environment. **Never put AWS keys in configuration files, source code or logs.**
+
+#### 3.1.1 Local development with an Amazon Location API key (optional)
+
+For local development only, address search can be authorised by an Amazon Location **API key** instead of AWS credentials. Leave `GEOCODING_API_KEY` unset in any deployed environment, so the instance role is used.
+
+When `GEOCODING_API_KEY` is set (and `GEOCODING_PROVIDER=amazon-location`), the backend sends the key with each Geocode request and does not sign the request with AWS credentials. When it is not set, nothing changes: the default AWS credential chain is used. A blank value counts as not set. All other request settings are unchanged (South Africa only, at most five candidates, English, `Storage` use for a listing's location, `SingleUse` for search origins), and so are the confidence flag, the per-user rate limit and the privacy rules.
+
+**What the key must allow (check in the Amazon Location console or with the CLI):**
+
+- Status **Active**, and not expired.
+- Allowed **actions** include `geo-places:Geocode` (or `geo-places:*`). A key made only for the older place-index actions (`geo:SearchPlaceIndexForText`) will not work, because the backend calls the v2 Places API.
+- Allowed **resources** include `arn:aws:geo-places:eu-west-1::provider/default`, in the same region as the key.
+- No **client restrictions**. The backend is a server and sends no `Referer` header or app identifier, so a referer or app restriction would block it.
+
+To inspect the key's settings without printing its value, run (from any shell with AWS CLI access):
+
+```
+aws location describe-key --key-name <KeyName> --region eu-west-1 --query "{Status:Status,Expires:ExpireTime,Restrictions:Restrictions}"
+```
+
+Do not remove the `--query`: without it the output includes the key value.
+
+**Supplying the key safely.** The key is a secret: anyone who has it can make allowed requests at your cost. It must only ever be in the environment of the shell (or IDE run configuration) that starts the backend. Never put it in `application.yml`, `application-local.yml`, any `frontend/.env*` file (frontend variables are readable by every visitor), source code, tests or documentation, and never commit it.
+
+To avoid saving the key in your shell history, read it with a hidden prompt (Windows PowerShell):
+
+```
+$s = Read-Host "Geocoding API key" -AsSecureString
+$env:GEOCODING_API_KEY = [System.Net.NetworkCredential]::new("", $s).Password
+$env:GEOCODING_PROVIDER = "amazon-location"
+```
+
+Then start the backend from the same window (`mvn spring-boot:run` with the `local` profile, as in the README). To stop using the key, close that window or remove the variable: `Remove-Item Env:GEOCODING_API_KEY`.
+
+**How the backend keeps it out of logs and errors:** the key is excluded from the settings object's `toString`, the backend logs only the error type and HTTP status of a failed call, it does not chain the SDK exception when a key is in use, and the key is never included in any message returned to the browser. Keep `software.amazon.awssdk` loggers off `DEBUG` (the request URL contains the key at that level).
+
+**Rotate and expire.** Use a separate key for local development. If a key is ever pasted into a chat, ticket or committed file, delete it in the Amazon Location console and create a new one.
+
+**Run the tests in a different window.** `GEOCODING_PROVIDER` and `GEOCODING_API_KEY` in the environment override the test profile's `geocoding.provider: disabled`, so a window set up for real address search must not be used for `mvn test`. Tests must never call AWS. Use the separate test window described in the README, which clears these variables.
 
 ### 3.2 IAM permission (least privilege)
 
