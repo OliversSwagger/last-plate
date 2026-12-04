@@ -10,7 +10,7 @@ import "./styles/index.css";
 const cognitoAuthConfig = {
   authority: "https://cognito-idp.eu-west-1.amazonaws.com/eu-west-1_XekCrONe6",
   client_id: import.meta.env.VITE_COGNITO_CLIENT_ID || "caqh884p43pr4gi0610k08k6p",
-  redirect_uri: import.meta.env.VITE_COGNITO_REDIRECT_URI || "http://localhost:5173/auth/callback",
+  redirect_uri: import.meta.env.VITE_COGNITO_REDIRECT_URI || "https://last-plate.amplify.app/auth/callback",
   response_type: "code",
   scope: "phone openid email",
 };
